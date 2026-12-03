@@ -20,8 +20,9 @@ android {
 repositories {
     google()
     mavenCentral()
+    maven { url "https://jitpack.io" }
 }
 
 dependencies {
-    implementation("com.openwearables.health:sdk:0.13.3")
+    implementation("com.github.horakivo.open_wearables_android_sdk:sdk:0.18.0")
 }

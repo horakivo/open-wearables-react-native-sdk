@@ -153,8 +153,11 @@ See the example project:
 ```ts
 import OpenWearablesHealthSDK from "open-wearables";
 
-// Configure the SDK with your backend host
-OpenWearablesHealthSDK.configure("https://your-api-host.com");
+// Configure the SDK with every URL it calls
+OpenWearablesHealthSDK.configure({
+  sync: "https://your-api-host.com/api/v1/sdk/users/{user_id}/sync",
+  logs: "https://your-api-host.com/api/v1/sdk/users/{user_id}/logs",
+});
 
 // Sign in (token-based)
 OpenWearablesHealthSDK.signIn(userId, accessToken, refreshToken, null);
@@ -177,9 +180,16 @@ await OpenWearablesHealthSDK.startBackgroundSync();
 
 ### Configuration
 
-#### `configure(host: string): void`
+#### `configure(endpoints: Endpoints): void`
 
-Sets the backend host URL for the SDK.
+Sets the exact URLs the SDK talks to: `sync`, `logs`, and optionally `tokenRefresh` and `disconnect`. `{user_id}` is replaced with the signed-in user's id (and, on Android, `{provider}` in `disconnect`); the SDK appends no path of its own. Without `tokenRefresh` the SDK does not refresh tokens (API-key sign-in); without `disconnect` sign-out skips the server-side disconnect. Throws when an endpoint is not an absolute http(s) URL.
+
+```ts
+OpenWearablesHealthSDK.configure({
+  sync: "https://api.example.com/sync/sdk/users/{user_id}/sync",
+  logs: "https://api.example.com/sync/sdk/users/{user_id}/logs",
+});
+```
 
 ---
 
@@ -358,7 +368,7 @@ authSub.remove();
 The following health data type identifiers can be passed to `requestAuthorization`:
 
 **Activity & Mobility**
-`steps`, `distanceWalkingRunning`, `distanceCycling`, `flightsClimbed`, `walkingSpeed`, `walkingStepLength`, `walkingAsymmetryPercentage`, `walkingDoubleSupportPercentage`, `sixMinuteWalkTestDistance`, `activeEnergy`, `basalEnergy`
+`steps`, `distanceWalkingRunning`, `distanceCycling` (iOS), `distanceSwimming` (iOS), `flightsClimbed`, `elevationGained` (Android), `walkingSpeed`, `walkingStepLength`, `walkingAsymmetryPercentage`, `walkingDoubleSupportPercentage`, `sixMinuteWalkTestDistance`, `activeEnergy`, `basalEnergy`, `totalEnergy` (Android), `swimmingStrokeCount` (iOS), `speed` (Android), `runningSpeed` (iOS 16+), `cyclingSpeed` (iOS 17+), `power` (Android), `runningPower` (iOS 16+), `cyclingPower` (iOS 17+), `stepsCadence` (Android), `cyclingCadence`
 
 **Heart & Cardiovascular**
 `heartRate`, `restingHeartRate`, `heartRateVariabilitySDNN`, `vo2Max`, `oxygenSaturation`, `respiratoryRate`

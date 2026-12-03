@@ -25,9 +25,13 @@ public class OpenWearablesModule: Module {
         }
         
         // MARK: - Configure        
-        Function("configure") { (host: String, customSyncURL: String?) in
-            // TODO: customSyncURL is dropped — the iOS SDK's configure(host:) takes no such parameter.
-            OpenWearablesHealthSDK.shared.configure(host: host)
+        Function("configure") { (endpoints: EndpointsRecord) in
+            try OpenWearablesHealthSDK.shared.configure(endpoints: .init(
+                sync: endpoints.sync,
+                logs: endpoints.logs,
+                tokenRefresh: endpoints.tokenRefresh,
+                disconnect: endpoints.disconnect
+            ))
         }
         
         // MARK: - Auth        
@@ -109,11 +113,29 @@ public class OpenWearablesModule: Module {
         
         Function("getStoredCredentials") {
             var credentials = OpenWearablesHealthSDK.shared.getStoredCredentials()
-            // TODO: the iOS SDK exposes no accessor for customSyncUrl yet — null until the native SDK adds one.
-            // updateValue(_:forKey:) stores a null; subscript assignment would delete the key instead.
-            credentials.updateValue(nil, forKey: "customSyncUrl")
             credentials.updateValue("apple", forKey: "provider")
             return credentials
+        }
+
+        // MARK: - Per-type sync
+        AsyncFunction("pauseTypes") { (types: [String], promise: Promise) in
+            OpenWearablesHealthSDK.shared.pauseTypes(types: types)
+            promise.resolve()
+        }
+
+        AsyncFunction("resumeTypes") { (types: [String], promise: Promise) in
+            OpenWearablesHealthSDK.shared.resumeTypes(types: types)
+            promise.resolve()
+        }
+
+        Function("getPausedTypes") {
+            return OpenWearablesHealthSDK.shared.getPausedTypes()
+        }
+
+        AsyncFunction("resyncTypes") { (types: [String], promise: Promise) in
+            OpenWearablesHealthSDK.shared.resyncTypes(types: types) {
+                promise.resolve()
+            }
         }
 
         // MARK: - Providers (iOS has exactly one: HealthKit)
@@ -137,4 +159,10 @@ public class OpenWearablesModule: Module {
             return OpenWearablesHealthSDK.shared.logLevel.rawValue
         }
     }
+}
+struct EndpointsRecord: Record {
+    @Field var sync: String = ""
+    @Field var logs: String = ""
+    @Field var tokenRefresh: String? = nil
+    @Field var disconnect: String? = nil
 }

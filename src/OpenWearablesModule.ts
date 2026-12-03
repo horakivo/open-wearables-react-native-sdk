@@ -1,5 +1,6 @@
 import { NativeModule, requireNativeModule } from "expo-modules-core";
 import {
+  Endpoints,
   HealthDataType,
   OpenWearablesModuleEvents,
   HealthDataProvider,
@@ -10,7 +11,8 @@ import {
 
 declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents> {
   // MARK: - Configure
-  configure(host: string, customSyncURL?: string): void;
+  /** Throws when an endpoint is not an absolute http(s) URL. */
+  configure(endpoints: Endpoints): void;
 
   // MARK: - Auth
   signIn(
@@ -36,6 +38,15 @@ declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents
   resumeSync(): Promise<boolean>;
   resetAnchors(): void;
   getStoredCredentials(): StoredCredentials;
+
+  // MARK: - Per-type sync
+  /** Stops syncing these types and keeps what was already sent. Survives restarts; cleared on sign-out. */
+  pauseTypes(types: HealthDataType[]): Promise<void>;
+  /** Syncs these types again from where they stopped, or reads their whole history when that's no longer possible. */
+  resumeTypes(types: HealthDataType[]): Promise<void>;
+  getPausedTypes(): HealthDataType[];
+  /** Reads these types' whole history again and uploads it. Resolves once scheduled, not when finished. */
+  resyncTypes(types: HealthDataType[]): Promise<void>;
 
   // MARK: - Providers
   getAvailableProviders(): HealthDataProvider[];
