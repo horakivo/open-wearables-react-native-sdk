@@ -63,10 +63,13 @@ declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents
    * of the last 30 days that has a route. Call it from a user action. For anything but `granted`
    * the user can still allow routes in Health Connect's settings (`openHealthConnectSettings`).
    *
-   * Health Connect hands routes over only while the app is on screen. Workouts synced before
-   * access was granted, or while the app was in the background, have none: once
-   * `hasWorkoutRouteAccess()` is true, call `resyncTypes([HealthDataType.Workout])` and keep
-   * the app open until `getSyncStatus().resyncingTypes` no longer lists the workout type.
+   * Health Connect hands over routes written by other apps only while this app is on screen.
+   * Workouts synced before access was granted, or while the app was in the background, were sent
+   * without theirs and are not revisited: once `hasWorkoutRouteAccess()` is true, call
+   * `resyncTypes([HealthDataType.Workout])` and keep the app on screen while it runs. That call
+   * only schedules the read (and skips a paused or untracked workout type), so the type leaving
+   * `getSyncStatus().resyncingTypes` means the read is no longer pending, not that every route
+   * arrived.
    */
   requestWorkoutRouteAccess(): Promise<WorkoutRouteAccess>;
   /**

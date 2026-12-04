@@ -170,9 +170,10 @@ export type WorkoutRouteAccess =
    */
   | "denied"
   /**
-   * No workout of the last 30 days has a route to ask for, and Health Connect shows its dialog
-   * only for such a workout. The user can still allow routes in Health Connect's settings.
+   * No workout to ask with was found: the search covers the last 30 days (their newest 1,000
+   * workouts) for one whose route another app wrote. The user can still allow routes in Health
+   * Connect's settings.
    */
   | "noRecentRoute"
-  /** No Health Connect, no exercise permission, or no screen to show the dialog on. Always on iOS. */
+  /** No Health Connect, no exercise permission, or no screen to show the dialog on (or it closed meanwhile). Always on iOS. */
   | "unavailable";
