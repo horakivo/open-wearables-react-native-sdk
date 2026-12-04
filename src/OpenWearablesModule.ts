@@ -7,7 +7,7 @@ import {
   OWLogLevel,
   StoredCredentials,
   SyncStatus,
-  WorkoutRouteStatus,
+  WorkoutRouteAccess,
 } from "./OpenWearables.types";
 
 declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents> {
@@ -50,13 +50,31 @@ declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents
   /** Reads these types' whole history again and uploads it. Resolves once scheduled, not when finished. */
   resyncTypes(types: HealthDataType[]): Promise<void>;
 
-  // MARK: - Workout routes
+  // MARK: - Workout routes (Android / Health Connect)
+  // HealthKit sends a route with its workout once `HealthDataType.WorkoutRoute` is authorized, so
+  // on iOS these resolve `false` / `unavailable`.
   /**
-   * Android (Health Connect): asks for the route of one workout, showing Health Connect's consent
-   * dialog when another app wrote it. Call it from a user action while the app is on screen.
-   * iOS resolves `unavailable`: HealthKit sends routes with the workout (`HealthDataType.WorkoutRoute`).
+   * Whether the user allowed this app to read every workout's route. Health Connect returns
+   * routes only with that access, and only while the app is on screen.
    */
-  requestWorkoutRoute(workoutId: string): Promise<WorkoutRouteStatus>;
+  hasWorkoutRouteAccess(): Promise<boolean>;
+  /**
+   * Asks for that access through Health Connect's route dialog, which exists only for a workout
+   * of the last 30 days that has a route. Call it from a user action. For anything but `granted`
+   * the user can still allow routes in Health Connect's settings (`openHealthConnectSettings`).
+   *
+   * Health Connect hands routes over only while the app is on screen. Workouts synced before
+   * access was granted, or while the app was in the background, have none: once
+   * `hasWorkoutRouteAccess()` is true, call `resyncTypes([HealthDataType.Workout])` and keep
+   * the app open until `getSyncStatus().resyncingTypes` no longer lists the workout type.
+   */
+  requestWorkoutRouteAccess(): Promise<WorkoutRouteAccess>;
+  /**
+   * Opens Health Connect. The exercise routes setting is under App permissions, this app,
+   * "Additional access"; Health Connect does not let an app open that screen directly.
+   * Resolves `false` when Health Connect could not be opened.
+   */
+  openHealthConnectSettings(): Promise<boolean>;
 
   // MARK: - Providers
   getAvailableProviders(): HealthDataProvider[];

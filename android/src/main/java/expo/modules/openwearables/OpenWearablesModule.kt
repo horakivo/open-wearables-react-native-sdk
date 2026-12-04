@@ -1,5 +1,6 @@
 package expo.modules.openwearables
 
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.functions.Coroutine
@@ -168,9 +169,17 @@ public class OpenWearablesModule : Module() {
       OpenWearablesHealthSDK.getInstance().resyncTypes(types)
     }
 
-    AsyncFunction("requestWorkoutRoute") Coroutine { workoutId: String ->
-      OpenWearablesHealthSDK.getInstance().requestWorkoutRoute(workoutId)
+    AsyncFunction("hasWorkoutRouteAccess") Coroutine { ->
+      OpenWearablesHealthSDK.getInstance().hasWorkoutRouteAccess()
     }
+
+    AsyncFunction("requestWorkoutRouteAccess") Coroutine { ->
+      OpenWearablesHealthSDK.getInstance().requestWorkoutRouteAccess()
+    }
+
+    AsyncFunction("openHealthConnectSettings") {
+      OpenWearablesHealthSDK.getInstance().openHealthConnectSettings()
+    }.runOnQueue(Queues.MAIN)
 
     // MARK: - Providers
     Function("getAvailableProviders") {

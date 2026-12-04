@@ -12,6 +12,23 @@ It is a wrapper for the native iOS and Android SDKs to allow React Native apps t
 | iOS      | Implemented (via `OpenWearablesHealthSDK` CocoaPod, requires iOS 16.4+)       |
 | Android  | Implemented (via Maven Local dependency `com.openwearables.health:sdk:0.13.3`) |
 
+## Changes in 0.5.0
+
+Workout routes from Health Connect (Android SDK `0.19.0`).
+
+- A workout carries its GPS route once the user allows exercise routes for the app in Health
+  Connect: App permissions, the app, "Additional access", "Access exercise routes", "Always allow".
+  Health Connect never offers this in its permission screen. The SDK declares
+  `android.permission.health.READ_EXERCISE_ROUTES`, so the app's Play Console Health Connect
+  declaration may need it too.
+- `hasWorkoutRouteAccess()` tells whether that access is granted, `openHealthConnectSettings()`
+  opens Health Connect, and `requestWorkoutRouteAccess()` opens Health Connect's own route dialog
+  when a workout of the last 30 days has a route to ask with.
+- Health Connect shares routes only while the app is on screen. After access is granted, call
+  `resyncTypes([HealthDataType.Workout])` with the app open to add routes to workouts already synced.
+- On iOS these calls resolve `false` / `"unavailable"`: HealthKit sends a route with its workout once
+  `HealthDataType.WorkoutRoute` is authorized.
+
 ## Changes in 0.3.0
 
 The native SDKs are bumped to iOS `0.16.0` and Android `0.13.3`. The JS API is unchanged.

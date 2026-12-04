@@ -144,9 +144,18 @@ public class OpenWearablesModule: Module {
             }
         }
 
-        // HealthKit sends a route with its workout; there is no per-workout request.
-        AsyncFunction("requestWorkoutRoute") { (_: String) -> String in
-            "unavailable"
+        // HealthKit sends a route with its workout once the route type is authorized; these
+        // exist for Health Connect.
+        AsyncFunction("hasWorkoutRouteAccess") { (promise: Promise) in
+            promise.resolve(false)
+        }
+
+        AsyncFunction("requestWorkoutRouteAccess") { (promise: Promise) in
+            promise.resolve("unavailable")
+        }
+
+        AsyncFunction("openHealthConnectSettings") { (promise: Promise) in
+            promise.resolve(false)
         }
 
         // MARK: - Providers (iOS has exactly one: HealthKit)

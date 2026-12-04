@@ -160,13 +160,19 @@ export type Endpoints = {
   disconnect?: string;
 };
 
-/** How `requestWorkoutRoute` ended. */
-export type WorkoutRouteStatus =
-  /** Health Connect returned the route. */
+/** How `requestWorkoutRouteAccess` ended. */
+export type WorkoutRouteAccess =
+  /** The app may read every workout's route while it is on screen. */
   | "granted"
-  /** The user declined to share it. */
+  /**
+   * Access to all routes was not granted: the user declined or allowed one route only, or Health
+   * Connect closed its dialog by itself (after an earlier "Don't allow").
+   */
   | "denied"
-  /** The workout has no route. */
-  | "noRoute"
-  /** No Health Connect, no workout with that id, or no screen to show the dialog on. */
+  /**
+   * No workout of the last 30 days has a route to ask for, and Health Connect shows its dialog
+   * only for such a workout. The user can still allow routes in Health Connect's settings.
+   */
+  | "noRecentRoute"
+  /** No Health Connect, no exercise permission, or no screen to show the dialog on. Always on iOS. */
   | "unavailable";
