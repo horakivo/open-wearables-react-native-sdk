@@ -9,7 +9,7 @@ import {
 // CocoaPods Trunk no longer accepts new versions, so the native SDK is installed from its git tag.
 // The tag is the version ios/OpenWearablesRNSDK.podspec depends on: change both together.
 const HEALTH_SDK_GIT = "https://github.com/horakivo/open_wearables_ios_sdk.git";
-const HEALTH_SDK_VERSION = "0.20.0";
+const HEALTH_SDK_VERSION = "0.20.1";
 
 export interface OpenWearablesIOSPluginProps {
   healthShareUsage?: string;

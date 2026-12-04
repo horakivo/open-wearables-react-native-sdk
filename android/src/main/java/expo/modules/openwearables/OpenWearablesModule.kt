@@ -110,14 +110,10 @@ public class OpenWearablesModule : Module() {
     }
 
     AsyncFunction("startBackgroundSync") Coroutine { syncDaysBack: Int? ->
-      // The native returns Unit and throws when it cannot start; iOS resolves false instead.
-      try {
-        OpenWearablesHealthSDK.getInstance().startBackgroundSync(syncDaysBack)
-        return@Coroutine true
-      } catch (e: IllegalStateException) {
-        sendEvent("onLog", mapOf("message" to "Cannot start sync: ${e.message}"))
-        return@Coroutine false
-      }
+      // The native returns Unit and throws when it cannot start. The rejection is left to reach
+      // the app: resolving false would look like a started sync to a caller that ignores it.
+      OpenWearablesHealthSDK.getInstance().startBackgroundSync(syncDaysBack)
+      return@Coroutine true
     }
 
     AsyncFunction("stopBackgroundSync") Coroutine { _: Unit? ->
