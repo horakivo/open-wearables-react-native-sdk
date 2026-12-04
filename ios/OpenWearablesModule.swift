@@ -93,6 +93,12 @@ public class OpenWearablesModule: Module {
             promise.resolve()
         }
         
+        AsyncFunction("syncNow") { (promise: Promise) in
+            OpenWearablesHealthSDK.shared.syncNow {
+                promise.resolve()
+            }
+        }
+        
         AsyncFunction("resumeSync") { (promise: Promise) in
             OpenWearablesHealthSDK.shared.resumeSync { resumed in
                 promise.resolve(resumed)

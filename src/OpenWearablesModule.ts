@@ -33,6 +33,7 @@ declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents
   setSyncInterval(minutes: number): void;
   startBackgroundSync(syncDaysBack: number | null): Promise<boolean>;
   stopBackgroundSync(): Promise<void>;
+  syncNow(): Promise<void>;
   isSyncActive(): boolean;
   getSyncStatus(): SyncStatus;
   resumeSync(): Promise<boolean>;

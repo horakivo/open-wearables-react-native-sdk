@@ -23,6 +23,9 @@ the user out locally, and nothing is sent when there is no session.
 
 ## Migration to 0.2.0
 
+> **This fork keeps `syncNow()`.** Its native SDKs still have it, so the removal described below
+> does not apply here.
+
 `syncNow()` has been removed from the JS API, following its removal from the native iOS (`0.14.0`)
 and Android (`0.11.2`) SDKs. **There is no replacement.** The native SDKs now resume sync
 automatically when the app returns to the foreground, so a manual trigger is no longer needed —

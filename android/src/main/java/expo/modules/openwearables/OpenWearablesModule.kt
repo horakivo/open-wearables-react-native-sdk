@@ -124,6 +124,10 @@ public class OpenWearablesModule : Module() {
       OpenWearablesHealthSDK.getInstance().stopBackgroundSync()
     }
 
+    AsyncFunction("syncNow") Coroutine { _: Unit? ->
+      OpenWearablesHealthSDK.getInstance().syncNow()
+    }
+
     AsyncFunction("resumeSync") Coroutine { _: Unit? ->
       // iOS resolves false when there is nothing to resume; the native here throws instead.
       try {
