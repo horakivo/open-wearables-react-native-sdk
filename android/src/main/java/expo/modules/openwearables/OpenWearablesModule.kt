@@ -168,6 +168,10 @@ public class OpenWearablesModule : Module() {
       OpenWearablesHealthSDK.getInstance().resyncTypes(types)
     }
 
+    AsyncFunction("requestWorkoutRoute") Coroutine { workoutId: String ->
+      OpenWearablesHealthSDK.getInstance().requestWorkoutRoute(workoutId)
+    }
+
     // MARK: - Providers
     Function("getAvailableProviders") {
       OpenWearablesHealthSDK.getInstance().getAvailableProviders()

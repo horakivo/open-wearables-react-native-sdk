@@ -144,6 +144,11 @@ public class OpenWearablesModule: Module {
             }
         }
 
+        // HealthKit sends a route with its workout; there is no per-workout request.
+        AsyncFunction("requestWorkoutRoute") { (_: String) -> String in
+            "unavailable"
+        }
+
         // MARK: - Providers (iOS has exactly one: HealthKit)
         Function("getAvailableProviders") {
             return [

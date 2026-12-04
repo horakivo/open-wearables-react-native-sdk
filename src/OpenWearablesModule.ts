@@ -7,6 +7,7 @@ import {
   OWLogLevel,
   StoredCredentials,
   SyncStatus,
+  WorkoutRouteStatus,
 } from "./OpenWearables.types";
 
 declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents> {
@@ -48,6 +49,14 @@ declare class OpenWearablesModule extends NativeModule<OpenWearablesModuleEvents
   getPausedTypes(): HealthDataType[];
   /** Reads these types' whole history again and uploads it. Resolves once scheduled, not when finished. */
   resyncTypes(types: HealthDataType[]): Promise<void>;
+
+  // MARK: - Workout routes
+  /**
+   * Android (Health Connect): asks for the route of one workout, showing Health Connect's consent
+   * dialog when another app wrote it. Call it from a user action while the app is on screen.
+   * iOS resolves `unavailable`: HealthKit sends routes with the workout (`HealthDataType.WorkoutRoute`).
+   */
+  requestWorkoutRoute(workoutId: string): Promise<WorkoutRouteStatus>;
 
   // MARK: - Providers
   getAvailableProviders(): HealthDataProvider[];

@@ -159,3 +159,14 @@ export type Endpoints = {
   tokenRefresh?: string;
   disconnect?: string;
 };
+
+/** How `requestWorkoutRoute` ended. */
+export type WorkoutRouteStatus =
+  /** Health Connect returned the route. */
+  | "granted"
+  /** The user declined to share it. */
+  | "denied"
+  /** The workout has no route. */
+  | "noRoute"
+  /** No Health Connect, no workout with that id, or no screen to show the dialog on. */
+  | "unavailable";
