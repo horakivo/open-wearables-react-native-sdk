@@ -1,8 +1,15 @@
+import { mergeContents } from "@expo/config-plugins/build/utils/generateCode";
 import {
   ConfigPlugin,
   withEntitlementsPlist,
   withInfoPlist,
+  withPodfile,
 } from "expo/config-plugins";
+
+// CocoaPods Trunk no longer accepts new versions, so the native SDK is installed from its git tag.
+// The tag is the version ios/OpenWearablesRNSDK.podspec depends on: change both together.
+const HEALTH_SDK_GIT = "https://github.com/horakivo/open_wearables_ios_sdk.git";
+const HEALTH_SDK_VERSION = "0.20.0";
 
 export interface OpenWearablesIOSPluginProps {
   healthShareUsage?: string;
@@ -53,6 +60,19 @@ const withOpenWearablesIOS: ConfigPlugin<OpenWearablesIOSPluginProps> = (
       ])
     );
 
+    return config;
+  });
+
+  // Install the native SDK from its git tag
+  config = withPodfile(config, (config) => {
+    config.modResults.contents = mergeContents({
+      tag: "open-wearables-health-sdk",
+      src: config.modResults.contents,
+      newSrc: `  pod 'OLHealthKitSDK', :git => '${HEALTH_SDK_GIT}', :tag => '${HEALTH_SDK_VERSION}'`,
+      anchor: /use_expo_modules!/,
+      offset: 0,
+      comment: "#",
+    }).contents;
     return config;
   });
 

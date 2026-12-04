@@ -18,6 +18,8 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'
+  # Installed from the git tag of this version by the config plugin (HEALTH_SDK_VERSION in
+  # src/plugin/withOpenWearablesIOS.ts): change both together.
   s.dependency 'OLHealthKitSDK', '0.20.0'
 
   # Swift/Objective-C compatibility
